@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="REFORGE">
+<title>REFORGE — 12-Week Program</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #0a0a0a; min-height: 100vh; overscroll-behavior: none; }
+  body { font-family: 'DM Mono', 'Courier New', monospace; color: #e8e4dc; max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #333; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.25s ease forwards; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+    border-bottom: 1px solid #222;
+    padding: 20px 20px 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 3px; color: #4ade80; line-height: 1; }
+  .logo-sub { font-size: 11px; color: #555; letter-spacing: 2px; text-transform: uppercase; }
+  .profile { font-size: 10px; color: #555; margin-bottom: 14px; letter-spacing: 1px; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid #222; }
+  .tab-btn {
+    flex: 1; padding: 10px 4px; background: none; border: none;
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #555; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 0.2s;
+  }
+  .tab-btn.active { color: #4ade80; border-bottom-color: #4ade80; }
+
+  /* Content area */
+  .content { padding: 0; }
+
+  /* Phase buttons */
+  .phase-row { padding: 16px 16px 0; display: flex; gap: 8px; }
+  .phase-btn {
+    flex: 1; padding: 10px 4px; border-radius: 6px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase; text-align: center; transition: all 0.15s;
+    border: 1px solid #222; background: #151515; color: #555;
+  }
+  .phase-btn.active { color: #000; }
+  .phase-num { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; line-height: 1; display: block; }
+
+  /* Phase theme */
+  .phase-theme { padding: 10px 16px 0; font-size: 10px; color: #444; letter-spacing: 1px; font-style: italic; }
+
+  /* Phase details box */
+  .phase-detail { margin: 12px 16px; border-radius: 8px; padding: 14px; }
+  .phase-detail-title { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .phase-detail-item { font-size: 11px; color: #aaa; margin-bottom: 6px; padding-left: 12px; line-height: 1.5; border-left-width: 2px; border-left-style: solid; }
+  .phase-detail-note { margin-top: 12px; font-size: 10px; color: #444; }
+
+  /* Day chips */
+  .day-chips { padding: 14px 16px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-chip {
+    padding: 6px 12px; border-radius: 20px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    background: #151515; color: #666; border: 1px solid #222; transition: all 0.15s;
+  }
+  .day-chip.active { color: #000; }
+
+  /* Day card */
+  .day-card { margin: 14px 16px; background: #111; border-radius: 10px; border: 1px solid #1e1e1e; overflow: hidden; }
+  .day-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom-width: 1px; border-bottom-style: solid; }
+  .day-name { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; line-height: 1; }
+  .day-duration { font-size: 10px; color: #444; margin-top: 3px; letter-spacing: 1px; }
+  .day-icon { font-size: 28px; }
+
+  .warmup-bar { padding: 10px 16px; border-bottom: 1px solid #1a1a1a; }
+  .label-sm { font-size: 9px; color: #555; letter-spacing: 2px; text-transform: uppercase; }
+  .val-sm { font-size: 11px; color: #888; }
+
+  .ex-section-title { padding: 8px 16px 4px; font-size: 9px; color: #444; letter-spacing: 2px; text-transform: uppercase; }
+  .ex-headers { display: grid; grid-template-columns: 1fr 40px 70px 45px; gap: 4px; padding: 4px 16px; margin-bottom: 2px; }
+  .ex-header { font-size: 8px; color: #333; letter-spacing: 1px; }
+  .ex-row { padding: 9px 16px; }
+  .ex-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .ex-grid { display: grid; grid-template-columns: 1fr 40px 70px 45px; gap: 4px; align-items: start; }
+  .ex-name { font-size: 12px; color: #e8e4dc; line-height: 1.2; }
+  .ex-sets { font-size: 12px; }
+  .ex-reps { font-size: 11px; color: #aaa; }
+  .ex-rest { font-size: 11px; color: #666; }
+  .ex-note { font-size: 10px; color: #555; margin-top: 3px; font-style: italic; }
+
+  .finisher-bar { padding: 10px 16px; border-top: 1px solid #1a1a1a; background: #0d0d0d; }
+
+  /* Weekly schedule */
+  .schedule-card { margin: 0 16px 16px; background: #111; border-radius: 10px; border: 1px solid #1e1e1e; padding: 14px; }
+  .schedule-title { font-size: 10px; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .schedule-row { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; }
+  .schedule-day { width: 28px; font-size: 10px; color: #444; letter-spacing: 1px; }
+  .schedule-dot { width: 3px; height: 3px; border-radius: 50%; flex-shrink: 0; }
+  .schedule-label { font-size: 11px; color: #888; }
+
+  /* Nutrition */
+  .section-header { padding: 16px 16px 4px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: #4ade80; margin-bottom: 4px; }
+  .section-sub { font-size: 10px; color: #555; letter-spacing: 1px; margin-bottom: 16px; }
+
+  .nutr-card { background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 14px; margin: 0 16px 10px; }
+  .nutr-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .nutr-label { font-size: 10px; color: #555; letter-spacing: 2px; text-transform: uppercase; }
+  .nutr-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #4ade80; letter-spacing: 1px; }
+  .nutr-note { font-size: 11px; color: #666; line-height: 1.5; }
+
+  .warn-card { background: #111; border: 1px solid #2a2a00; border-radius: 8px; padding: 14px; margin: 8px 16px 0; }
+  .warn-title { font-size: 10px; color: #f59e0b; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .warn-item { font-size: 11px; color: #888; margin-bottom: 8px; padding-left: 10px; border-left: 2px solid rgba(245,158,11,0.3); line-height: 1.5; }
+
+  /* Rules */
+  .rule-card { background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 14px; margin: 0 16px 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .rule-num { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: rgba(74,222,128,0.25); line-height: 1; flex-shrink: 0; margin-top: 2px; }
+  .rule-text { font-size: 12px; color: #aaa; line-height: 1.6; }
+
+  .recovery-card { background: #111; border: 1px solid #1e3a1e; border-radius: 8px; padding: 14px; margin: 8px 16px 0; }
+  .recovery-title { font-size: 10px; color: #4ade80; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .recovery-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+  .recovery-check { color: #4ade80; font-size: 10px; margin-top: 2px; }
+  .recovery-text { font-size: 11px; color: #888; line-height: 1.5; }
+
+  /* Footer */
+  .footer { padding: 12px 20px 32px; border-top: 1px solid #161616; text-align: center; font-size: 9px; color: #333; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="logo">REFORGE</span>
+    <span class="logo-sub">12-Week Program</span>
+  </div>
+  <div class="profile">30M · 5'10" · 195 lbs · ~20% BF · 1yr off</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('program', this)">Program</button>
+    <button class="tab-btn" onclick="showTab('nutrition', this)">Nutrition</button>
+    <button class="tab-btn" onclick="showTab('rules', this)">Rules</button>
+  </div>
+</div>
+
+<!-- PROGRAM TAB -->
+<div id="tab-program" class="content fade-in">
+
+  <div class="phase-row">
+    <button class="phase-btn active" id="phase-btn-0" onclick="showPhase(0)" style="background:#4ade80; border-color:#4ade80;">
+      <span class="phase-num">1–4</span>Foundation
+    </button>
+    <button class="phase-btn" id="phase-btn-1" onclick="showPhase(1)">
+      <span class="phase-num">5–8</span>Build
+    </button>
+    <button class="phase-btn" id="phase-btn-2" onclick="showPhase(2)">
+      <span class="phase-num">9–12</span>Peak
+    </button>
+  </div>
+
+  <div class="phase-theme" id="phase-theme">▸ Re-establish movement patterns, build work capacity</div>
+
+  <!-- Phase 2 & 3 details (hidden by default) -->
+  <div id="phase-detail" style="display:none;" class="phase-detail">
+    <div class="phase-detail-title" id="phase-detail-title"></div>
+    <div id="phase-detail-items"></div>
+    <div class="phase-detail-note">Follow the same exercise structure from Phase 1, apply these modifications.</div>
+  </div>
+
+  <!-- Day chips (phase 1 only) -->
+  <div id="day-chips-section">
+    <div class="day-chips" id="day-chips">
+      <button class="day-chip active" id="day-0" onclick="showDay(0)" style="background:#4ade80; color:#000; border-color:#4ade80;">MON 💪</button>
+      <button class="day-chip" id="day-1" onclick="showDay(1)">TUE 🏃</button>
+      <button class="day-chip" id="day-2" onclick="showDay(2)">WED 🏋️</button>
+      <button class="day-chip" id="day-3" onclick="showDay(3)">THU ⚡</button>
+      <button class="day-chip" id="day-4" onclick="showDay(4)">FRI 🦵</button>
+      <button class="day-chip" id="day-5" onclick="showDay(5)">SAT 🔥</button>
+      <button class="day-chip" id="day-6" onclick="showDay(6)">SUN 🌅</button>
+    </div>
+    <div id="day-card-container"></div>
+  </div>
+
+  <!-- Weekly schedule -->
+  <div class="schedule-card" id="weekly-schedule">
+    <div class="schedule-title">Weekly Structure</div>
+    <div class="schedule-row"><div class="schedule-day">Mon</div><div class="schedule-dot" style="background:#4ade80"></div><div class="schedule-label">💪 Push (Chest/Shoulders/Tris)</div></div>
+    <div class="schedule-row"><div class="schedule-day">Tue</div><div class="schedule-dot" style="background:#38bdf8"></div><div class="schedule-label">🏃 Easy Run — Zone 2</div></div>
+    <div class="schedule-row"><div class="schedule-day">Wed</div><div class="schedule-dot" style="background:#4ade80"></div><div class="schedule-label">🏋️ Pull (Back/Bis/Deadlift)</div></div>
+    <div class="schedule-row"><div class="schedule-day">Thu</div><div class="schedule-dot" style="background:#38bdf8"></div><div class="schedule-label">⚡ Run Intervals</div></div>
+    <div class="schedule-row"><div class="schedule-day">Fri</div><div class="schedule-dot" style="background:#4ade80"></div><div class="schedule-label">🦵 Legs + Core</div></div>
+    <div class="schedule-row"><div class="schedule-day">Sat</div><div class="schedule-dot" style="background:#4ade80"></div><div class="schedule-label">🔥 Upper Strength</div></div>
+    <div class="schedule-row"><div class="schedule-day">Sun</div><div class="schedule-dot" style="background:#38bdf8"></div><div class="schedule-label">🌅 Long Easy Run</div></div>
+  </div>
+</div>
+
+<!-- NUTRITION TAB -->
+<div id="tab-nutrition" class="content fade-in" style="display:none;">
+  <div class="section-header">
+    <div class="section-title">Nutrition Protocol</div>
+    <div class="section-sub">Recomposition: slight deficit + high protein</div>
+  </div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Calories</span><span class="nutr-value">~2,400–2,600/day</span></div><div class="nutr-note">Slight deficit for recomp. Adjust by feel.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Protein</span><span class="nutr-value">170–200g/day</span></div><div class="nutr-note">1g per lb bodyweight minimum. Non-negotiable.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Carbs</span><span class="nutr-value">220–260g/day</span></div><div class="nutr-note">Time around workouts. Oats, rice, fruit, potatoes.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Fat</span><span class="nutr-value">65–80g/day</span></div><div class="nutr-note">Avocado, olive oil, eggs, nuts.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Pre-Workout Meal</span><span class="nutr-value">60–90 min before</span></div><div class="nutr-note">Protein + carbs. Example: chicken + rice.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Post-Workout</span><span class="nutr-value">Within 30–60 min</span></div><div class="nutr-note">Protein shake + fruit, or a real meal.</div></div>
+  <div class="nutr-card"><div class="nutr-top"><span class="nutr-label">Hydration</span><span class="nutr-value">1 gallon/day</span></div><div class="nutr-note">More on run days. Add electrolytes on heavy sweat sessions.</div></div>
+  <div class="warn-card">
+    <div class="warn-title">⚠ Key Points</div>
+    <div class="warn-item">Don't crash diet — you'll lose muscle. Stay above 2,200 cals.</div>
+    <div class="warn-item">Protein is the priority. Hit it every single day.</div>
+    <div class="warn-item">Carbs before training fuel performance. Don't fear them.</div>
+    <div class="warn-item">Track for 2 weeks. Adjust if weight moves too fast or too slow.</div>
+    <div class="warn-item">Aim for 0.5–1 lb fat loss per week. Faster = muscle loss.</div>
+  </div>
+</div>
+
+<!-- RULES TAB -->
+<div id="tab-rules" class="content fade-in" style="display:none;">
+  <div class="section-header">
+    <div class="section-title">Progression Rules</div>
+    <div class="section-sub">Follow these or the program won't work</div>
+  </div>
+  <div class="rule-card"><div class="rule-num">01</div><div class="rule-text">Add 5 lbs to compound lifts (Squat, Deadlift, Bench, OHP) each week if you hit all sets/reps with good form.</div></div>
+  <div class="rule-card"><div class="rule-num">02</div><div class="rule-text">Phase 2 (Wks 5–8): Drop rep ranges by 1–2, increase weight 5–10%. Add tempo work (3-second descent).</div></div>
+  <div class="rule-card"><div class="rule-num">03</div><div class="rule-text">Phase 3 (Wks 9–12): Introduce supersets. Cut rest by 15s. Add one running day or increase long run by 5 min.</div></div>
+  <div class="rule-card"><div class="rule-num">04</div><div class="rule-text">Running: Add 5 min to long run weekly. Increase interval rounds by 1 every 2 weeks.</div></div>
+  <div class="rule-card"><div class="rule-num">05</div><div class="rule-text">If a session feels too easy: add weight, not reps. Stay in the rep range.</div></div>
+  <div class="rule-card"><div class="rule-num">06</div><div class="rule-text">If sore/beat up: take an extra rest day. Don't push through joint pain.</div></div>
+  <div class="recovery-card">
+    <div class="recovery-title">Recovery Checklist</div>
+    <div class="recovery-row"><span class="recovery-check">✓</span><span class="recovery-text">7–9 hours sleep. Non-negotiable. This is when you grow.</span></div>
+    <div class="recovery-row"><span class="recovery-check">✓</span><span class="recovery-text">Deload week at end of each phase (reduce weight 40%, same reps).</span></div>
+    <div class="recovery-row"><span class="recovery-check">✓</span><span class="recovery-text">Joint pain = stop. Muscle soreness = push through.</span></div>
+    <div class="recovery-row"><span class="recovery-check">✓</span><span class="recovery-text">Stretch hips/hamstrings daily — running + squats will tighten them.</span></div>
+    <div class="recovery-row"><span class="recovery-check">✓</span><span class="recovery-text">Cold water after runs. Foam roll legs on running days.</span></div>
+  </div>
+</div>
+
+<div class="footer">REFORGE · Strength × Conditioning · 12 Weeks</div>
+
+<script>
+const phases = [
+  {
+    color: '#4ade80', theme: 'Re-establish movement patterns, build work capacity',
+    detail: null
+  },
+  {
+    color: '#f59e0b', theme: 'Increase intensity, progressive overload, longer runs',
+    detail: {
+      title: 'Phase Adjustments from Phase 1',
+      items: [
+        'Compound lifts: reduce reps by 1–2, increase weight 5–10%',
+        'Add 3-second eccentric (lowering) to all pressing movements',
+        'Intervals: increase to 2 min run / 60s walk, 8–10 rounds',
+        'Long run: build from 35 → 50 min by week 8',
+        'Add one superset per session (curl + pushdown, fly + press)',
+      ]
+    }
+  },
+  {
+    color: '#ef4444', theme: 'Max strength + conditioning, shorter rest, higher volume',
+    detail: {
+      title: 'Phase Adjustments from Phase 1',
+      items: [
+        'Compound lifts: 3–5 rep range, maximum intensity — hit new PRs',
+        'Cut rest periods by 15–20s on isolation work',
+        'Replace cardio finishers with 5-round circuits (KB swings / box jumps / battle ropes)',
+        'Intervals: 3 min run / 60s walk — push 85–90% effort',
+        'Long run: 55–65 min by week 12',
+        'Add ab circuit: 3 rounds of hollow hold + pallof press + dead bug',
+      ]
+    }
+  }
+];
+
+const days = [
+  {
+    day: 'Monday', label: 'Push', icon: '💪', type: 'Lift', color: '#4ade80',
+    duration: '~70 min',
+    warmup: '5 min treadmill walk + shoulder/chest mobility',
+    exercises: [
+      { name: 'Barbell Bench Press', sets: '4', reps: '6–8', rest: '90s', note: 'Control the descent' },
+      { name: 'Incline DB Press', sets: '3', reps: '10–12', rest: '75s', note: '' },
+      { name: 'Seated DB Shoulder Press', sets: '3', reps: '10–12', rest: '75s', note: '' },
+      { name: 'Cable Lateral Raise', sets: '3', reps: '12–15', rest: '60s', note: 'Light weight, squeeze top' },
+      { name: 'Tricep Rope Pushdown', sets: '3', reps: '12–15', rest: '60s', note: '' },
+      { name: 'Overhead Tricep Extension', sets: '2', reps: '12–15', rest: '60s', note: '' },
+    ],
+    finisher: '10 min Zone 2 treadmill (conversational pace)'
+  },
+  {
+    day: 'Tuesday', label: 'Cardio', icon: '🏃', type: 'Run', color: '#38bdf8',
+    duration: '~40 min',
+    warmup: '5 min brisk walk',
+    exercises: [
+      { name: 'Easy Run (Zone 2)', sets: '—', reps: '30 min', rest: '—', note: 'Can hold full conversation. ~12–13 min/mile is fine' },
+    ],
+    finisher: '5 min walk cooldown + hamstring/calf stretch'
+  },
+  {
+    day: 'Wednesday', label: 'Pull', icon: '🏋️', type: 'Lift', color: '#4ade80',
+    duration: '~70 min',
+    warmup: '5 min bike + lat/thoracic mobility',
+    exercises: [
+      { name: 'Deadlift', sets: '4', reps: '5', rest: '2 min', note: 'Focus on form — hinge, not squat. Build from 60%' },
+      { name: 'Barbell or Cable Row', sets: '4', reps: '8–10', rest: '90s', note: 'Drive elbow to hip' },
+      { name: 'Lat Pulldown', sets: '3', reps: '10–12', rest: '75s', note: '' },
+      { name: 'Face Pull', sets: '3', reps: '15', rest: '60s', note: 'External rotation focus' },
+      { name: 'EZ-Bar Curl', sets: '3', reps: '10–12', rest: '60s', note: '' },
+      { name: 'Hammer Curl', sets: '2', reps: '12', rest: '60s', note: '' },
+    ],
+    finisher: '10 min Zone 2 treadmill'
+  },
+  {
+    day: 'Thursday', label: 'Intervals', icon: '⚡', type: 'Run', color: '#38bdf8',
+    duration: '~35 min',
+    warmup: '5 min walk + 5 min easy jog',
+    exercises: [
+      { name: 'Run/Walk Intervals', sets: '6–8 rounds', reps: '90s run / 90s walk', rest: 'Built in', note: 'Wks 1–2: 6 rounds. Wks 3–4: 8 rounds. Push the run hard' },
+    ],
+    finisher: '5 min walk cooldown'
+  },
+  {
+    day: 'Friday', label: 'Legs', icon: '🦵', type: 'Lift', color: '#4ade80',
+    duration: '~75 min',
+    warmup: '5 min bike + hip/ankle mobility',
+    exercises: [
+      { name: 'Back Squat', sets: '4', reps: '6–8', rest: '2 min', note: 'Build from 60% 1RM. Depth to parallel' },
+      { name: 'Romanian Deadlift', sets: '3', reps: '10–12', rest: '90s', note: 'Hamstring stretch at bottom' },
+      { name: 'Leg Press', sets: '3', reps: '12–15', rest: '75s', note: '' },
+      { name: 'Walking Lunge', sets: '3', reps: '10 each leg', rest: '75s', note: '' },
+      { name: 'Leg Curl (Machine)', sets: '3', reps: '12–15', rest: '60s', note: '' },
+      { name: 'Standing Calf Raise', sets: '4', reps: '15–20', rest: '45s', note: '' },
+    ],
+    finisher: 'Core: 3×15 ab wheel / plank 3×45s'
+  },
+  {
+    day: 'Saturday', label: 'Upper Strength', icon: '🔥', type: 'Lift', color: '#4ade80',
+    duration: '~70 min',
+    warmup: '5 min row machine + upper body activation',
+    exercises: [
+      { name: 'Weighted Pull-Up (or Lat PD)', sets: '4', reps: '5–8', rest: '2 min', note: 'Add weight if >8 easy. Use band if needed' },
+      { name: 'Barbell Overhead Press', sets: '4', reps: '6–8', rest: '90s', note: '' },
+      { name: 'Dumbbell Row', sets: '3', reps: '10 each', rest: '75s', note: 'Brace core, don\'t rotate' },
+      { name: 'Cable Fly', sets: '3', reps: '12–15', rest: '60s', note: '' },
+      { name: 'Arnold Press', sets: '3', reps: '10–12', rest: '60s', note: '' },
+      { name: 'Superset: Curl + Pushdown', sets: '3', reps: '12 each', rest: '60s', note: '' },
+    ],
+    finisher: '10 min Zone 2 treadmill'
+  },
+  {
+    day: 'Sunday', label: 'Long Run', icon: '🌅', type: 'Run', color: '#38bdf8',
+    duration: '~45 min',
+    warmup: '5 min walk',
+    exercises: [
+      { name: 'Easy Long Run', sets: '—', reps: 'Wk1: 20min · Wk2: 25min · Wk3: 30min · Wk4: 35min', rest: '—', note: 'Very easy pace — walk breaks are 100% okay' },
+    ],
+    finisher: '5 min walk + full body stretch 10 min'
+  },
+];
+
+let currentPhase = 0;
+let currentDay = 0;
+
+function showTab(tab, btn) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.getElementById('tab-' + tab).classList.remove('fade-in');
+  void document.getElementById('tab-' + tab).offsetWidth;
+  document.getElementById('tab-' + tab).classList.add('fade-in');
+  btn.classList.add('active');
+}
+
+function showPhase(idx) {
+  currentPhase = idx;
+  const phase = phases[idx];
+
+  // Update phase buttons
+  document.querySelectorAll('[id^="phase-btn-"]').forEach((btn, i) => {
+    if (i === idx) {
+      btn.classList.add('active');
+      btn.style.background = phase.color;
+      btn.style.borderColor = phase.color;
+      btn.style.color = '#000';
+    } else {
+      btn.classList.remove('active');
+      btn.style.background = '#151515';
+      btn.style.borderColor = '#222';
+      btn.style.color = '#555';
+    }
+  });
+
+  document.getElementById('phase-theme').textContent = '▸ ' + phase.theme;
+
+  const detailEl = document.getElementById('phase-detail');
+  const daySection = document.getElementById('day-chips-section');
+  const schedule = document.getElementById('weekly-schedule');
+
+  if (phase.detail) {
+    detailEl.style.display = 'block';
+    detailEl.style.background = '#111';
+    detailEl.style.border = '1px solid ' + phase.color + '33';
+    document.getElementById('phase-detail-title').textContent = phase.detail.title;
+    document.getElementById('phase-detail-title').style.color = phase.color;
+    const itemsEl = document.getElementById('phase-detail-items');
+    itemsEl.innerHTML = phase.detail.items.map(item =>
+      `<div class="phase-detail-item" style="border-left-color:${phase.color}55">${item}</div>`
+    ).join('');
+    daySection.style.display = 'none';
+  } else {
+    detailEl.style.display = 'none';
+    daySection.style.display = 'block';
+    showDay(0);
+  }
+}
+
+function showDay(idx) {
+  currentDay = idx;
+  const day = days[idx];
+
+  // Update chips
+  document.querySelectorAll('[id^="day-"]').forEach((chip, i) => {
+    if (i === idx) {
+      chip.classList.add('active');
+      chip.style.background = day.color;
+      chip.style.color = '#000';
+      chip.style.borderColor = day.color;
+    } else {
+      chip.classList.remove('active');
+      chip.style.background = '#151515';
+      chip.style.color = '#666';
+      chip.style.borderColor = '#222';
+    }
+  });
+
+  // Render day card
+  const exRows = day.exercises.map((ex, i) => `
+    <div class="ex-row">
+      <div class="ex-grid">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-sets" style="color:${day.color}">${ex.sets}</div>
+        <div class="ex-reps">${ex.reps}</div>
+        <div class="ex-rest">${ex.rest}</div>
+      </div>
+      ${ex.note ? `<div class="ex-note">↳ ${ex.note}</div>` : ''}
+    </div>
+  `).join('');
+
+  const html = `
+    <div class="day-card fade-in">
+      <div class="day-header" style="background:linear-gradient(135deg,${day.color}18 0%,transparent 100%);border-bottom-color:${day.color}30">
+        <div>
+          <div class="day-name" style="color:${day.color}">${day.day} — ${day.label}</div>
+          <div class="day-duration">⏱ ${day.duration}</div>
+        </div>
+        <div class="day-icon">${day.icon}</div>
+      </div>
+      <div class="warmup-bar">
+        <span class="label-sm">Warmup · </span><span class="val-sm">${day.warmup}</span>
+      </div>
+      <div class="ex-section-title">Exercises</div>
+      <div class="ex-headers">
+        <div class="ex-header">EXERCISE</div>
+        <div class="ex-header">SETS</div>
+        <div class="ex-header">REPS</div>
+        <div class="ex-header">REST</div>
+      </div>
+      ${exRows}
+      <div class="finisher-bar">
+        <span class="label-sm">Finisher · </span><span class="val-sm">${day.finisher}</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('day-card-container').innerHTML = html;
+}
+
+// Init
+showDay(0);
+</script>
+</body>
+</html>
